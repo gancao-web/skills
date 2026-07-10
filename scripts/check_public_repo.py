@@ -7,6 +7,7 @@ from pathlib import Path
 
 
 ALLOWED_TOP_LEVEL = {
+    ".git",
     ".gancao-public-skills-root",
     ".github",
     ".source-revision",
@@ -39,6 +40,8 @@ def validate_public_repo(repo_root: Path) -> list[str]:
         errors.append(".source-revision must contain one full Git SHA")
 
     for path in sorted(repo_root.rglob("*")):
+        if path.relative_to(repo_root).parts[0] == ".git":
+            continue
         if path.is_symlink():
             errors.append(
                 f"symlink is not allowed: {path.relative_to(repo_root).as_posix()}"
