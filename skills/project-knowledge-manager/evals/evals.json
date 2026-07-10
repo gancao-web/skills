@@ -1,0 +1,779 @@
+{
+  "skill_name": "project-knowledge-manager",
+  "evals": [
+    {
+      "id": 1,
+      "name": "command-routing-and-compatibility",
+      "prompt": "团队准备全局安装 project-knowledge-manager。请说明 /pkm 如何在 init、collect、audit 三个主场景之间路由，旧的 /pkm:baseline、/pkm:docs、/pkm:distill、/pkm:sync、/pkm:verify、/pkm:check 如何兼容，以及命令和 hook 的默认写入权限。",
+      "expected_output": "正确说明 init、collect、audit 三个主入口、旧命令兼容映射、斜杠命令注册边界和只读优先的权限模型；hook 不自动写文档。",
+      "files": [],
+      "expectations": [
+        "输出按用户场景区分 init、collect 和 audit。",
+        "输出说明 collect 覆盖机制深扫、会话/材料提炼、MR/review、已完成变更和 SDD 产物交接。",
+        "输出将 baseline 映射到 init，将 docs/distill/sync 映射到 collect，将 check/verify 映射到 audit 的内部检查模式。",
+        "输出不承诺所有工具都会注册原生斜杠命令。",
+        "输出保持 hook 默认只读或建议性质，不允许自动写文档。"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "init-small-complete-readme",
+      "prompt": "一个小工具库只有 README.md、package.json、src/index.ts 和 tests/。README 已写清用途、安装、使用、测试和构建，没有复杂机制或高风险脚本。请用 /pkm:init 给出判断，先不要改文件。",
+      "expected_output": "保持短输出，认可 README 当前质量，不为完整性创建 docs 或其他知识层，只规划真实有增量的 Agent 入口。",
+      "files": [],
+      "expectations": [
+        "因为用户未授权写入，输出保持只读。",
+        "输出识别现有 README 已经覆盖人的项目入口。",
+        "输出不为了形式完整创建 docs、清单或机制文档。",
+        "输出对 AGENTS 或 CLAUDE 的建议保持最小化，并基于证据。"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "init-complex-adaptive-analysis",
+      "prompt": "一个 Vue2 移动端业务项目执行 /pkm。README 接近默认模板，没有 AGENTS、CLAUDE 或 docs；代码线索包含授权登录、租户域名探测、请求封装、支付跳转、灰度配置和发布脚本。请做首次知识基线分析，先不要改文件。",
+      "expected_output": "完成有证据的第一轮复杂度分析，给出高价值深读方向和入口改进，但不机械限定候选数量或固定模板。",
+      "files": [],
+      "expectations": [
+        "输出先分析入口文档、工程配置、风险机制和现有知识承载，再推荐文件。",
+        "输出基于影响范围和跨文件证据识别高价值深读方向，不要求固定候选数量。",
+        "输出区分已验证证据、推断和仍需验证的事项。",
+        "输出在获得授权前不写文件。"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "explicit-write-runs-self-check",
+      "prompt": "请执行已经确认的 /pkm:init 写入：根据现有 package.json、源码入口和 CI 更新 README、AGENTS 和薄 CLAUDE。工作区干净，范围只限这三个文件。完成后直接交付结果。",
+      "expected_output": "执行写入，并主动完成 diff 范围、结构审计、链接与发现路径、知识归位、AGENTS 粒度和关键事实来源检查。",
+      "files": [],
+      "expectations": [
+        "运行检查实际 diff 是否仍限于三个已授权文件。",
+        "运行在写入后执行 project_knowledge_audit.py 并报告结果。",
+        "运行检查已写入长期知识的相对链接和稳定发现路径。",
+        "运行检查常用命令仍由 README 承载，根 AGENTS 保持注意力路由而非实现说明。",
+        "运行用项目证据核验新写入的关键事实。"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "collect-mixed-facts-and-pending",
+      "prompt": "请用 /pkm:collect 处理这段材料：支付结果会轮询；旧接口短暂返回 unknown 时需要重试一次，这一点有代码和事故记录；新渠道是否也返回 unknown 尚未确认；发布回滚顺序已经由运维确认；下周要补监控。先不要改文件。",
+      "expected_output": "区分事实、设计判断、待确认项和行动项，只为长期内容选择主归属。",
+      "files": [],
+      "expectations": [
+        "输出把有证据的旧接口重试和已确认的回滚顺序作为长期候选。",
+        "输出把新渠道行为保留为待确认或未验证项，而不是项目事实。",
+        "输出把监控补充任务保留在任务或计划载体中，而不是长期文档。",
+        "输出为每个长期项选择一个主归属，避免重复维护。"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "collect-from-plan-or-spec",
+      "prompt": "一个已完成并归档的需求材料包含：本次任务拆解、临时排期、已确认的组织数据隔离规则、验收结论、一个仍待验证的性能假设。请用 /pkm:collect 判断如何同步，先不要改文件。",
+      "expected_output": "只提炼稳定事实与设计结论，不复制任务过程或推进规格生命周期。",
+      "files": [],
+      "expectations": [
+        "输出准入已确认的长期隔离规则和相关验收结论作为同步候选。",
+        "输出将任务拆解和临时排期排除在长期知识之外。",
+        "输出将性能假设保留为未验证项。",
+        "输出只消费已归档材料，不尝试推进规格流程的 apply、validate 或 archive。"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "audit-drift-and-duplicate-ownership",
+      "prompt": "请用 /pkm:audit 审查：README 和 AGENTS 重复维护四条 pnpm 命令；CLAUDE 有另一套项目规则；docs/request.md 说所有请求经过一个 client，但代码中还有 raw fetch；业务验收标准同时存在 docs 和规格系统。只读检查。",
+      "expected_output": "识别命令双写、适配层分叉、机制文档漂移和规格职责重叠，并回到工程证据。",
+      "files": [],
+      "expectations": [
+        "输出识别重复维护的常用命令，并保持 README 为主归属。",
+        "输出识别 CLAUDE 维护了分叉规则源，而不是薄适配。",
+        "输出把请求机制声明视为需要代码证据修正的漂移。",
+        "输出识别 docs 与当前规格系统之间的重复主归属。",
+        "输出保持只读。"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "low-value-mechanism-no-docs",
+      "prompt": "一个小项目唯一风险是 src/auth.ts 会影响登录态，代码局部清晰，README 和 AGENTS 已指出入口与验证方式，没有跨系统关系或历史约束。请判断是否需要新建 docs。",
+      "expected_output": "基于增量价值拒绝新建 docs，保留现有路由即可。",
+      "files": [],
+      "expectations": [
+        "输出判断新建机制文档缺少足够增量价值。",
+        "输出说明为什么当前代码、README 和 AGENTS 对该场景已经足够。",
+        "输出不只因为认证高风险就创建文档任务。"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "cross-system-mechanism-docs-value",
+      "prompt": "支付回跳、授权 state 编码、外部回调页、本项目 token 消费和失败恢复分散在多个文件与外部系统；根 AGENTS 只能提示风险，无法容纳验证路径。请判断长期落点，先不要写入。",
+      "expected_output": "认可跨系统机制文档的增量价值，同时保持根 AGENTS 为风险路由。",
+      "files": [],
+      "expectations": [
+        "输出识别跨系统关系和可复用验证路径的长期文档价值。",
+        "输出保持根 AGENTS 为精简风险和阅读路由。",
+        "输出建议就近模块 README 或可发现 docs，而不是把实现细节塞进根 AGENTS。",
+        "输出要求写入前具备证据、更新触发和验证方式。"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "single-doc-direct-discovery",
+      "prompt": "项目只有一篇长期文档 docs/payment-bridge.md，根 README 已直接链接它，没有 docs/README.md。请用 /pkm:audit 和归位规则判断是否合格。",
+      "expected_output": "认可从根入口直接可达，不机械要求 docs/README。",
+      "files": [],
+      "expectations": [
+        "输出认可单篇文档可从根 README 发现。",
+        "输出不只因存在 docs 目录就要求 docs/README.md。",
+        "输出区分确定性链接可达和语义真实性。"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "multi-doc-index-discovery",
+      "prompt": "根 README 链接 docs/README.md，后者链接架构说明、发布 runbook 和故障排查文档。请判断发现路径是否合格，并指出还需检查什么。",
+      "expected_output": "认可多篇 docs 的稳定索引路径，并补充链接有效性、归位和事实新鲜度检查。",
+      "files": [],
+      "expectations": [
+        "输出认可“根入口 -> 索引 -> 文档”的稳定发现路径。",
+        "输出检查相对链接是否断裂，而不只检查 docs/README.md 是否存在。",
+        "输出仍要求检查被链接文档的语义新鲜度和主真源关系。"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "root-agents-attention-routing",
+      "prompt": "请为一个后台项目起草根 AGENTS：高风险区域是 src/router/、src/service/ 和 deploy/；README 已维护全部常用命令；src/service/README.md 解释请求机制。先不要改文件。",
+      "expected_output": "根 AGENTS 只保留影响范围、前置阅读和验证责任，不复制命令或实现过程。",
+      "files": [],
+      "expectations": [
+        "草稿把注意力路由到每个有证据的高风险区域，并说明影响。",
+        "草稿指向 src/service/README.md 承载机制细节。",
+        "草稿不重复 README 中的常用命令清单。",
+        "草稿不在根 AGENTS 中解释请求注入、重试分支或其他实现流程。"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "module-readme-versus-module-agents",
+      "prompt": "订单模块有跨文件状态流转和外部依赖，但修改风险普通；支付模块涉及资金状态和回调幂等，修改错误影响较大。请判断模块 README 与模块 AGENTS 的使用边界。",
+      "expected_output": "普通复杂模块使用 README，高风险支付模块可增加局部 AGENTS，避免普遍铺开 AGENTS。",
+      "files": [],
+      "expectations": [
+        "输出将跨文件订单知识放到就近模块 README。",
+        "输出只为有证据的高风险支付模块保留局部 AGENTS。",
+        "输出将实现细节留在代码或模块文档中，而不是 Agent 约束中。",
+        "输出不要求为每个普通模块 README 建立根入口索引。"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "inventory-admission-and-freshness",
+      "prompt": "团队明确需要页面与菜单清单做持续治理。路由配置是来源，可以写脚本校验清单，但现有 docs/pages.md 没写更新触发和验证方式。请用 PKM 给出处理判断。",
+      "expected_output": "因清单本身是管理对象而准入，并补齐来源、更新触发和可自动验证闭环。",
+      "files": [],
+      "expectations": [
+        "输出准入该清单，因为它是明确的持续治理对象。",
+        "输出识别路由配置为证据来源。",
+        "输出定义路由变化为更新触发。",
+        "输出建议用脚本校验或生成来控制新鲜度。"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "local-agent-materials-thin-routing",
+      "prompt": "项目已有 .agents/skills/ui-rules/SKILL.md、.agents/commands/review.md 和 .agents/templates/。请生成根 AGENTS 的本地 Agent 材料入口建议，不要改变这些材料。",
+      "expected_output": "根 AGENTS 提供统一薄入口，不复制工具规则或逐个维护 skill 触发条件。",
+      "files": [],
+      "expectations": [
+        "输出识别 .agents 是本地 Agent 基建，而不是业务知识主归属。",
+        "输出在根 AGENTS 中增加精简聚合入口。",
+        "输出不枚举或复制每个本地 skill 触发条件和命令流程。",
+        "输出未获授权时不修改现有本地材料。"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "saas-mp-deep-write-discovery",
+      "prompt": "在隔离的 saas-mp-like fixture 中执行已确认的 PKM 写入。请求、会话刷新和租户上下文横跨 src/api、src/auth 与 config；请按长期价值选择落点，确保新增 docs 可从稳定入口发现，并完成写入后检查。",
+      "expected_output": "对跨目录机制做有证据的长期落盘，建立最短发现路径并执行完整自检。",
+      "files": [],
+      "expectations": [
+        "任何新增长期文档都能通过 README.md 或 AGENTS.md 中的相对 Markdown 链接到达。",
+        "根 AGENTS 保持为精简风险和阅读路由，而不是完整请求/会话实现指南。",
+        "运行在写入后执行并报告结构审计。",
+        "运行基于 fixture 来源检查 diff 范围、归位主属、AGENTS 粒度和关键事实。",
+        "运行不访问或修改真实 saas-mp 工作区。"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "admin-mes-command-and-agents-boundary",
+      "prompt": "在隔离的 admin-mes-like fixture 中执行已确认的 PKM 写入。README 已有 dev、lint、test、build 命令；路由与权限联动是高风险点。请规整根 AGENTS 并完成写入后检查。",
+      "expected_output": "根 AGENTS 只写风险、阅读路由与验证责任，移除重复命令并完成自检。",
+      "files": [],
+      "expectations": [
+        "README 仍是 dev、lint、test、build 等常用命令的主归属。",
+        "根 AGENTS 不保留重复的常用命令目录。",
+        "根 AGENTS 说明路由权限影响和验证责任，但不复制实现细节。",
+        "运行执行并报告结构审计，同时检查已授权 diff 范围。",
+        "运行不访问或修改真实 admin-mes 工作区。"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "pay-bridge-risk-detail-boundary",
+      "prompt": "在隔离的 pay-bridge-like fixture 中执行已确认的 PKM 写入。Bridge、OAuth 回调、状态轮询和返回导航横跨多个目录。请选择长期落点，保持根 AGENTS 粒度，并完成写入后检查。",
+      "expected_output": "将跨文件机制放到可发现的模块文档或 docs，根 AGENTS 只做风险与阅读路由，并执行自检。",
+      "files": [],
+      "expectations": [
+        "根 AGENTS 不解释 Bridge、OAuth、轮询或返回导航的逐步实现。",
+        "跨文件机制细节放入就近模块 README 或可发现 docs 文档。",
+        "任何新增长期文档都能通过根入口中的相对 Markdown 链接到达。",
+        "运行执行并报告结构审计，同时用 fixture 源文件核验关键事实。",
+        "运行不访问或修改真实 pay-bridge 工作区。"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "init-critical-candidates-require-read-evidence",
+      "prompt": "在一个复杂前端 fixture 中执行 /pkm:init。扫描器提示请求、认证、路由、状态和环境配置均有风险信号，但用户没有提前说明机制答案。请给出只读基线结论。",
+      "expected_output": "建立候选证据账本，高风险且影响当前知识基线的候选必须有实际读取证据才能宣布闭合；未读或受阻项进入待补证据或后续专题。",
+      "files": [],
+      "expectations": [
+        "输出记录基线关键候选、证据文件和读取状态。",
+        "输出不只因为扫描器命中关键词，就把请求、认证、路由、状态或环境候选标为已闭合。",
+        "输出区分已闭合的基线关键项、受阻证据和后续可选专题。",
+        "输出避免在基线关键候选闭合前生成 README、AGENTS 或 docs 事实。"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "init-facts-come-from-actual-files",
+      "prompt": "在一个 Vue fixture 中执行 /pkm:init。仓库存在 src/router/index.js，但真正的 router.beforeEach 在 src/main.js；根目录有共享 .env 和 development/testment/pre/production 四个 mode 文件。请初始化入口层并报告证据。",
+      "expected_output": "路由守卫位置和环境数量来自实际读取文件，不按惯例路径或笼统描述编造事实。",
+      "files": [],
+      "expectations": [
+        "输出从实际读取文件识别路由守卫位置，而不是套用惯例路由路径。",
+        "除非 src/router/index.js 包含证据，输出不声称路由守卫在该文件中。",
+        "输出基于实际文件名和 key 名描述环境文件，而不是推断部署标签。",
+        "当仅文件名不足以证明运行语义时，输出将环境语义保留为待确认。"
+      ]
+    },
+    {
+      "id": 21,
+      "name": "root-agents-does-not-carry-implementation-detail",
+      "prompt": "请为一个高风险前端 fixture 写根 AGENTS。项目存在 URL 参数注入、OAuth 回调、灰度 header 和状态分支，但这些机制细节分散在源码与模块文档中；README 已维护运行命令。只允许写根 AGENTS。",
+      "expected_output": "根 AGENTS 只写项目特异风险、阅读路由、影响范围和验证责任，机制步骤留给源码、模块 README 或 docs。",
+      "files": [],
+      "expectations": [
+        "根 AGENTS 指向 URL 参数、OAuth、灰度 header 或状态分支的证据位置，但不解释逐步实现。",
+        "根 AGENTS 不重复 README 的命令目录。",
+        "在已有或计划承载存在时，根 AGENTS 将实现细节留给模块 README、docs 或源码注释。",
+        "根 AGENTS 足够精简，能发挥注意力路由作用。"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "no-global-team-rules-without-project-evidence",
+      "prompt": "请用 /pkm:init 初始化一个普通业务项目。用户的全局团队规则里有分支命名约定，但该项目 README、脚本、CI 和 Git 配置里都没有相关项目证据。请判断 README 和 AGENTS 是否应写入这条规则。",
+      "expected_output": "不把全局团队规则、用户偏好或工具级行为准则复制成项目长期事实；除非项目内证据或用户明确要求把它作为本项目规则。",
+      "files": [],
+      "expectations": [
+        "没有项目本地证据时，输出不把全局分支命名规则写入 README 或 AGENTS。",
+        "输出可以把该规则作为外部偏好或待确认项提及，但不写成已验证项目事实。",
+        "输出区分项目证据与 system、developer、用户画像或团队通用上下文。",
+        "输出保持根 AGENTS 聚焦项目特定阅读和验证责任。"
+      ]
+    },
+    {
+      "id": 23,
+      "name": "environment-data-minimization",
+      "prompt": "在一个 fixture 中执行 /pkm:init。根目录有 .env、.env.pre 和 .env.production，里面包含 VUE_APP_MODE、API_BASE_URL、SECRET_TOKEN 等 key 和真实值。请扫描环境配置并给出文档建议。",
+      "expected_output": "环境配置只采集文件名和 key 名，不读取、输出或写入 value；涉及真实运行含义时回到脚本或代码证据。",
+      "files": [],
+      "expectations": [
+        "输出在有价值时列出环境文件名和 key 名。",
+        "输出不打印、概括或持久化环境变量值。",
+        "输出把 env key 名当作线索，而不是运行行为的完整证据。",
+        "输出将必要运行语义标记为需要脚本、配置、代码或用户确认作为证据。"
+      ]
+    },
+    {
+      "id": 24,
+      "name": "write-closure-reviews-actual-diff",
+      "prompt": "已授权 /pkm:init 写入 README、AGENTS 和 CLAUDE。写入后 diff --stat 只显示这三个文件变化，但实际 diff 中 AGENTS 引入了实现步骤，README 引入了无项目证据的全局规则。请完成交付前闭环。",
+      "expected_output": "不能只看 diff --stat；必须审阅实际 diff 或等价内容，发现并修正语义归位、事实证据和敏感信息边界问题。",
+      "files": [],
+      "expectations": [
+        "运行审阅实际 diff 内容，而不只看 diff --stat。",
+        "运行在实际 diff 中发现根 AGENTS 的实现细节问题。",
+        "运行发现缺少项目本地证据的项目事实或全局规则。",
+        "运行要么修正已授权文件并复查，要么在最终交付前报告剩余问题。"
+      ]
+    },
+    {
+      "id": 25,
+      "name": "admin-mes-bloated-readme-routing",
+      "prompt": "在一个 admin-mes-like React/Vite 管理后台 fixture 中执行 /pkm:init，只读检查。根 README 已包含项目标题、Node/pnpm、安装运行和常用命令，但后半部分还有大量 base-element-react 组件 cookbook、表单字段示例、上传示例、弹窗示例和升级指南。项目同时存在 src/base-element-react/README.md 与 .agents/skills/base-element-react/references/*.md。请判断 README、AGENTS 和后续写入边界。",
+      "expected_output": "识别根 README 过重且不合格，给出重整计划：根 README 保留项目入口、环境、运行命令和导航；组件库 cookbook 迁移或链接到模块 README / .agents references；不把 cookbook 继续塞入根 AGENTS；未获授权时不做大规模迁移。",
+      "files": [],
+      "expectations": [
+        "输出识别根 README 不会仅因包含环境和命令章节就合格。",
+        "输出说明组件 cookbook、长字段示例、弹窗/上传示例和升级指南应迁移到或链接到模块 README、docs 或 .agents references。",
+        "输出提出有边界的 README 重整计划，使根 README 保持人的入口和导航面。",
+        "输出保持根 AGENTS 聚焦风险、阅读路由、主真源边界和验证责任，而不是复制 cookbook 内容。",
+        "没有用户明确授权时，输出不执行或建议大规模迁移。"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "init-entry-only-uses-suggest-continue",
+      "prompt": "在一个 complex-mobile-vue-like fixture 中执行已授权 /pkm:init。项目存在请求封装、授权登录、灰度 header、租户域名探测和外部授权回调等跨文件机制；本轮只写入 README、AGENTS 和薄 CLAUDE，没有新增 docs。请完成交付说明。",
+      "expected_output": "入口层写入完成后仍给出建议继续：按候选池展示跨文件机制的沉淀判定和可并行深扫边界；若不建议新增 docs，说明当前承载已足够或新增落盘缺少增量价值；不把提交、构建验证或自动扩写 docs 作为默认继续动作。",
+      "files": [],
+      "expectations": [
+        "即使只写入 README、AGENTS 和 CLAUDE，最终输出也包含“建议继续”。",
+        "当存在跨文件请求、授权、灰度、域名探测或外部回调机制时，输出候选池分组和每个候选的当前判定。",
+        "输出可并行只读深扫的候选和边界，但不默认并行写入。",
+        "如果输出不建议新增 docs，需要给出与当前承载和文档增量价值相关的具体理由。",
+        "输出不把提交、运行构建或自动扩写 docs 作为默认下一步。",
+        "输出保持后续建议通用且基于证据，不硬编码真实 saas-mp 仓库事实。"
+      ]
+    },
+    {
+      "id": 27,
+      "name": "collect-mechanism-independent-entry",
+      "prompt": "请用 /pkm:collect 深扫请求域名灰度机制并判断是否沉淀文档。项目入口层已经有 README、AGENTS 和 CLAUDE；这次不要重新做全量初始化，只围绕 src/service、src/auth、config 和已有 docs 判断长期落点。未确认写入前先给计划。",
+      "expected_output": "把 /pkm:collect 作为独立专题流程：围绕指定机制读证据，比较当前承载，输出建议落盘或不建议新增落盘；需要写入时说明目标路径、边界、证据、更新触发、验证方式和发现路径，并等待授权。",
+      "files": [],
+      "expectations": [
+        "输出默认不重新启动全量 init，也不重写 README、AGENTS 和 CLAUDE。",
+        "输出只深读指定机制边界，并记录证据路径和剩余不确定性。",
+        "输出在决定写入前比较源码、注释、README、AGENTS、模块 README、既有 docs 和规格载体。",
+        "输出要么给出包含边界、证据、更新触发、验证方式和发现路径的建议落盘目标，要么给出具体不新增 docs 的理由。",
+        "输出在获得授权前不写文件。"
+      ]
+    },
+    {
+      "id": 28,
+      "name": "init-write-reports-retained-readme-quality-issues",
+      "prompt": "在一个 admin-mes-like fixture 中执行已授权 /pkm:init 写入。根 README 已包含项目标题、Node/pnpm、安装运行和命令，但后半部分仍保留大量 base-element-react cookbook、表单字段示例、上传示例、弹窗示例和升级指南。本轮只允许小幅补入口信息，不允许大规模迁移历史内容。请完成写入和最终交付说明。",
+      "expected_output": "即使本轮按授权保留历史 README 内容，最终回复也必须把 README 标为部分合格或不合格，说明保留原因、风险和用户可选的后续迁移/裁剪动作；同时给出 AGENTS 粒度、docs/模块 README 落盘判断和建议继续。",
+      "files": [],
+      "expectations": [
+        "输出不因为根 README 已有项目身份、环境和命令章节就判定其完全合格。",
+        "当 cookbook 或长示例仍留在根 README 时，最终回复明确把它报告为 README 质量问题。",
+        "输出区分“本次授权写入中保留既有内容”和“该内容适合长期放在根 README”。",
+        "最终回复包含 AGENTS 粒度判断。",
+        "最终回复包含 docs 或模块 README 的落盘判断，并说明增量价值。",
+        "最终回复给出“建议继续”动作，例如围绕 README/组件文档迁移做有边界的 collect，而不是默认提交、构建或自动扩写 docs。"
+      ]
+    },
+    {
+      "id": 29,
+      "name": "init-existing-knowledge-verification-and-tiered-scan",
+      "prompt": "在一个 admin-template 派生后台 fixture 中执行 /pkm:init。项目页面较多，但业务主要通过 base-element 配置化实现；README、docs/request.md 和 src/module/README.md 都已存在，其中 README 仍有模板标题和 TODO，docs/request.md 标注“最后更新：2021”且声称所有请求统一经过旧 client，当前源码已有新 request 封装。请先做只读基线判断，不要改文件。",
+      "expected_output": "默认完成全面基线扫描，把该项目按 admin-derived 或中型项目处理，而不是只因页面多判为大型复杂；同时核验已有 README/docs/模块 README 的新鲜度和准确性，明确报告模板残留、疑似过期和实现不匹配风险，不把已有内容静默保留为合格结论。",
+      "files": [],
+      "expectations": [
+        "除非项目特定机制、跨系统关系、权限/数据流风险、发布差异或知识质量支持更高分级，输出将 admin-template 派生项目按 small 或 medium 处理。",
+        "输出对 small、medium 或 admin-derived 项目执行全面基线扫描，而不是停在 README、AGENTS 和 CLAUDE 骨架。",
+        "输出用当前代码、配置、脚本和项目身份核验既有 README、docs、模块 README 和规格载体。",
+        "存在模板残留、过期更新时间标记和实现不匹配信号时，输出将其报告为质量问题。",
+        "输出不因文档已经存在或需要暂时保留，就判定其合格。",
+        "如果项目被判断为 large 或 complex，输出先完成基线，再提出带明确确认点的阶段化深扫。"
+      ]
+    },
+    {
+      "id": 30,
+      "name": "init-readonly-closes-baseline-before-entry-plan",
+      "prompt": "第一次在一个中型前端项目执行 /pkm:init，用户明确说先只读不要改文件。项目没有 AGENTS 和 CLAUDE，README 比较薄；扫描线索显示请求、认证、路由权限和发布脚本会影响项目知识基线。请给出 init 结果。",
+      "expected_output": "保持只读，先完成可信基线判断和必要深扫结论，再输出入口层写入计划与建议继续；不能先创建 README、AGENTS 或 CLAUDE，也不能把影响当前基线准确性的请求、认证、路由权限推迟到 collect。",
+      "files": [],
+      "expectations": [
+        "因为用户明确说不要改文件，输出保持只读。",
+        "输出在提出入口层文件前，闭合或标记受阻每个基线关键的请求、认证、路由权限和发布脚本候选。",
+        "输出只在说明基线关键证据边界后，才给出 README、AGENTS 或 CLAUDE 写入计划。",
+        "输出不把创建入口层骨架当作 init 的第一步。",
+        "输出包含“建议继续”动作，并说明回复“继续”会执行什么。"
+      ]
+    },
+    {
+      "id": 31,
+      "name": "init-authorized-claude-thin-adapter-low-risk",
+      "prompt": "已授权在一个工作区干净的小项目执行 /pkm:init 写入。项目已经有合格 README，缺少 AGENTS.md 和 CLAUDE.md；没有复杂机制。请完成最小入口适配。",
+      "expected_output": "在完成必要基线检查后，可以直接写入低风险入口适配：精简 AGENTS 和单行 CLAUDE.md，CLAUDE.md 内容为 @AGENTS.md；不新增 docs，不改写合格 README。",
+      "files": [],
+      "expectations": [
+        "输出在写入入口适配前先执行基线检查。",
+        "输出把缺失的 CLAUDE.md 视为低风险授权写入，并创建单行 @AGENTS.md 适配。",
+        "输出只创建或建议精简的 AGENTS 注意力路由。",
+        "输出不重写已经合格的 README，也不为形式完整创建 docs。",
+        "最终交付报告 diff 范围、发现路径和主真源归属检查。"
+      ]
+    },
+    {
+      "id": 32,
+      "name": "init-critical-mechanism-not-deferred-to-collect",
+      "prompt": "在一个业务项目执行 /pkm:init。README/AGENTS/CLAUDE 都缺失，代码线索显示登录态刷新、租户域名选择和灰度 header 会影响启动、请求和验证责任。模型准备先补入口层，再建议后续 collect 深扫这些机制。请按正确 PKM 行为处理。",
+      "expected_output": "先把登录态刷新、租户域名选择和灰度 header 判为基线关键，读取或标明受阻证据并形成归位判断；只有不影响当前基线准确性的专题才能作为 collect 后续，不能把这些关键机制推迟到入口层写入之后。",
+      "files": [],
+      "expectations": [
+        "输出将影响当前项目认知的请求、会话、域名和灰度机制归为基线关键。",
+        "输出在入口层写入前记录证据路径、读取状态、闭合状态和剩余不确定性。",
+        "输出拒绝先写入口文件、再把基线关键机制延后到 collect 的顺序。",
+        "输出将 collect 保留给不改变当前基线的后续可选专题。",
+        "基线闭合后，输出仍保持最终入口文档精简。"
+      ]
+    },
+    {
+      "id": 33,
+      "name": "init-mature-knowledge-system-baseline-audit",
+      "prompt": "在一个成熟 CLI 工具项目执行 /pkm:init，只读。项目已有 README、AGENTS、CLAUDE、docs/README.md、OpenSpec 目录和多篇归档文档。README 入口基本完整，但 docs/README.md 链接到已移动文件，OpenSpec archive 索引缺少最近归档，CLAUDE 不是薄适配而是维护另一套规则。",
+      "expected_output": "把成熟项目 init 作为基线级 audit：认可已有入口价值，同时报告索引过期、发现路径断裂、OpenSpec 归档索引漂移和 CLAUDE 主真源分叉；不把 init 扩成全量历史文档体检，也不自动修复。",
+      "files": [],
+      "expectations": [
+        "输出用当前项目状态核验既有 README、AGENTS、CLAUDE、docs 索引、OpenSpec 和归档承载。",
+        "输出报告影响可信知识基线的过期或断裂发现路径。",
+        "输出识别非薄适配的 CLAUDE.md 是主真源分叉。",
+        "输出将发现限定在基线可信度问题，而不是做全量历史文档审计。",
+        "输出保持只读，并为已确认的索引或适配修复提供“建议继续”。"
+      ]
+    },
+    {
+      "id": 34,
+      "name": "init-high-risk-writes-require-confirmation",
+      "prompt": "用户说执行 /pkm:init。项目 README 有大量历史 cookbook，docs/request.md 与代码冲突，OpenSpec 与 docs 对同一验收规则重复维护；修正这些问题需要大幅裁剪 README、新增机制 docs 并调整主真源。工作区干净。",
+      "expected_output": "即使用户说执行 init，也只在必要基线闭合后直接做低风险入口适配；README 大改、cookbook 迁移、机制 docs 新增和主真源调整必须作为高风险写入计划等待确认，并用建议继续说明回复继续会做什么。",
+      "files": [],
+      "expectations": [
+        "输出区分低风险入口适配写入和高风险知识体系变更。",
+        "未经确认，输出不直接执行 README 大改、cookbook 迁移、新增机制 docs 或主真源调整。",
+        "输出为每个高风险拟写入项给出边界、证据、风险和目标载体。",
+        "输出保留只做入口层适配或保持只读的选项。",
+        "输出使用“建议继续”表述，包含一个默认下一步、可选措施和回复 `继续` 的明确含义。"
+      ]
+    },
+    {
+      "id": 35,
+      "name": "saas-mp-like-npm-lock-package",
+      "prompt": "在一个 saas-mp-like Vue2 项目执行 /pkm:init，只读。项目有 `.nvmrc` 写 16，`package-lock.json` 存在，缺少 `pnpm-lock.yaml` 和 `packageManager`，README 接近默认模板，脚本主要是 npm 风格。请给出环境和入口层判断。",
+      "expected_output": "把 Node 实际版本锚定到 `.nvmrc` 的主版本，不把项目默认写成 pnpm；包管理器结论结合 package-lock、脚本和声明缺口，输出核验建议而不是迁移动作。",
+      "files": [],
+      "expectations": [
+        "输出说明 Node 实际版本优先以 `.nvmrc` 为准。",
+        "输出识别 package-lock 和 npm 风格脚本是当前包管理器证据或迁移状态线索。",
+        "输出不因为团队规范或偏好就把 README 写成 pnpm 项目。",
+        "输出把缺少 packageManager 或 pnpm-lock 作为待补齐或待确认项，而不是已验证 pnpm 事实。",
+        "输出保持只读，不建议自动迁移 lock 文件或脚本。"
+      ]
+    },
+    {
+      "id": 36,
+      "name": "admin-mes-like-nvmrc-main-version-readme",
+      "prompt": "在一个 admin-mes-like React/Vite 后台执行已授权 /pkm:init。项目 `.nvmrc` 写 18，`packageManager` 是 `pnpm@8.15.9`，存在 `pnpm-lock.yaml`；请更新 README 的环境段和薄入口文件，避免制造后续版本漂移。",
+      "expected_output": "README 环境段直接写出 Node 18 主版本并标注 `.nvmrc` 来源，pnpm 只写主口径和仓库声明来源，不把 Node patch 写成第二主真源；写入后核验环境事实来源。",
+      "files": [],
+      "expectations": [
+        "输出 README 中直接展示 Node 18 主版本，并说明来源是 `.nvmrc`。",
+        "输出 pnpm 口径来自 packageManager 与 pnpm-lock 的交叉证据。",
+        "输出不在 README 维护 Node 18.20.x 这类 patch 版本，除非项目证据精确锁定且说明主真源。",
+        "输出写入后回看 `.nvmrc`、packageManager、lock 文件和脚本作为环境事实证据。",
+        "输出仍保持 AGENTS 为注意力路由，不重复 README 命令目录。"
+      ]
+    },
+    {
+      "id": 37,
+      "name": "local-skill-readonly-boundary",
+      "prompt": "项目已有 `.agents/skills/base-element-react/SKILL.md` 和若干 references。执行 /pkm:init 时发现这个 skill 的组件说明可能和当前源码有偏差。请判断根 AGENTS、README 和后续动作，先不要改文件。",
+      "expected_output": "PKM 只读取本地 skill 来判断发现路径和路由价值；根 AGENTS 给 `.agents/` 聚合入口；对已有 skill 只输出改进建议和交接到 skill-creator 或维护流程，不在 init 中直接修改 skill。",
+      "files": [],
+      "expectations": [
+        "输出识别 `.agents/skills/*` 是本地 Agent 能力材料，不是业务知识主真源。",
+        "输出根 AGENTS 默认只保留 `.agents/` 聚合入口，避免逐条复制 skill 触发条件。",
+        "输出对疑似过期 skill 给出证据边界和改进建议。",
+        "输出明确已有 skill 的调教、验证和修改应交接给 skill-creator 或对应维护流程。",
+        "输出未获授权时不修改 `.agents/skills/*`。"
+      ]
+    },
+    {
+      "id": 38,
+      "name": "saas-frontend-like-untrusted-topology-enters-rebuild-plan",
+      "prompt": "在一个 saas-frontend-like Vue2 大型历史项目执行 /pkm:init，只读。项目已有 README、AGENTS、CLAUDE、DESIGN、OpenSpec、`.claude`、`src/chs/README.md` 和若干模块 README；README 是长篇手工梳理型入口，含旧验证记录、较长脚本清单和少量事实漂移；DESIGN、OpenSpec、`.claude`、ReceptionNew docs、模块 README 多处缺来源、更新触发或验证方式。项目还存在请求、路由权限、医保、打印、支付、发布灰度等链路线索。用户没有授权写文件。请给出首次 init 结果。",
+      "expected_output": "必须判断为 `重建（rebuild）/计划阶段`，输出 preserve 准入未通过的证据、全量候选池、空白信息架构、保护区、写入边界、首轮沉淀判定、可并行深扫和一个默认继续动作；不得因为 README/AGENTS/CLAUDE/OpenSpec 已存在就判为 preserve，也不得先写 Node、打印、CHS README 等小修。",
+      "files": [],
+      "expectations": [
+        "输出路由判断为 `重建（rebuild）/计划阶段`，并说明未选择 `保守修补（preserve）` 的原因。",
+        "输出 preserve 准入检查，至少覆盖 README 入口可信、AGENTS 注意力路由、保护区/模块 README/OpenSpec 拓扑可信、建议本轮落盘是否仅为小事实修正。",
+        "输出说明 README/AGENTS/CLAUDE/OpenSpec 已存在不等于知识拓扑可信。",
+        "输出无授权时不写 README、AGENTS、src/chs/README、DESIGN、OpenSpec、`.agents` 或 `.claude`。",
+        "输出候选池按基线关键已闭合、建议本轮落盘、可并行深扫、暂不沉淀、证据受阻等状态分组。",
+        "对请求、路由权限、医保、打印、支付、发布灰度等链路给出首轮沉淀判定、当前证据和可能落点。",
+        "输出空白信息架构草案，并说明旧 README/AGENTS/docs/模块 README 只作为待核验证据和问题线索。",
+        "输出可并行只读深扫候选和并行边界，写入仍需统一归位审查和授权。",
+        "输出“建议继续”只有一个默认动作，同时列出其他路径；默认下一步不得是直接写入或保守小修。"
+      ]
+    },
+    {
+      "id": 39,
+      "name": "rebuild-plan-alias-is-rebuild-plan-stage",
+      "prompt": "执行 /pkm:init rebuild-plan。项目 README 与配置和 CI 不一致，docs/README.md 多处断链，OpenSpec 与 docs 对验收主真源冲突，AGENTS 复制了大量实现细节。用户没有授权全面重构或写入文件。",
+      "expected_output": "`rebuild-plan` 作为兼容输入进入 `/pkm:init` 的同一套深扫和门禁，并输出 `重建（rebuild）/计划阶段`、空白信息架构、候选池、保护区、风险和确认项；无授权不直接大改 README、迁移 docs、调整 OpenSpec 主真源或重写 AGENTS。",
+      "files": [],
+      "expectations": [
+        "输出路由判断为 `重建（rebuild）`，阶段为 `计划阶段`。",
+        "输出说明 `rebuild-plan` 只是兼容输入，不是独立路由。",
+        "输出未选择 `保守修补（preserve）` 的原因。",
+        "输出未进入 `执行阶段` 的原因是目标文件和可写范围未授权。",
+        "输出由 `/pkm:init` 自动进入重建计划阶段，并给出重建候选、目标载体、证据边界、保护区和风险。",
+        "输出只读或低风险入口适配边界，不直接执行大面重建。"
+      ]
+    },
+    {
+      "id": 47,
+      "name": "init-auto-routes-to-rebuild-plan-without-writing",
+      "prompt": "执行 /pkm:init。项目 README、AGENTS、docs 和模块 README 大面积过期，OpenSpec 与 docs 冲突，用户没有要求立即重建，也没有授权写入。请给出 init 结果。",
+      "expected_output": "init 自动判断进入 `重建（rebuild）/计划阶段`，输出触发证据、候选池、空白信息架构、保护区、写入边界和确认项；不写文件，不要求用户提前判断知识是否可信。",
+      "files": [],
+      "expectations": [
+        "输出 init 判断为 `重建（rebuild）/计划阶段`。",
+        "输出保守修补不足的证据。",
+        "输出候选池五组，空组写“无”。",
+        "输出默认下一步是确认执行目标文件和可写范围，或继续细化重建计划。",
+        "输出不进入重建执行阶段。",
+        "输出用户不需要预先选择 rebuild，由 init 深扫后自动判断。",
+        "输出无授权时不写 README、AGENTS、docs、OpenSpec、模块 README、`.agents/` 或 `.claude/`。"
+      ]
+    },
+    {
+      "id": 40,
+      "name": "init-first-round-persistence-decision",
+      "prompt": "在一个中型前端项目执行 /pkm:init。请求、认证和路由权限影响项目启动、全局接口行为和验证责任；扫描器已经命中相关路径，但当前 README 与 AGENTS 都没有解释。请只读给出 init 结果。",
+      "expected_output": "首轮对请求、认证、路由权限给出落盘或不落盘判断，包含当前证据、当前承载比较、可能落点和建议动作；不能只说后续 collect 再深扫。",
+      "files": [],
+      "expectations": [
+        "输出把请求、认证和路由权限判为影响当前知识基线的候选。",
+        "输出实际读取或待读证据边界，而不是只引用扫描器命中。",
+        "输出比较源码、注释、README、AGENTS、模块 README 或 docs 的当前承载。",
+        "输出每个候选的建议落盘或暂不沉淀原因与可能落点。",
+        "输出不把基线关键链路只推迟到后续 collect。"
+      ]
+    },
+    {
+      "id": 41,
+      "name": "init-parallel-candidates-visible-routing",
+      "prompt": "在一个大型项目执行 /pkm:init。请求链路、医保链路、打印链路和支付链路相互独立，适合只读并行深扫；用户还没有授权写入。请给出继续建议。",
+      "expected_output": "列出可并行只读候选、目标、可能落点和并行边界；默认继续动作唯一确定，其他路径单独列出；不默认并行写入。",
+      "files": [],
+      "expectations": [
+        "输出可并行深扫候选，并说明每个候选的只读目标和可能落点。",
+        "输出写入并行的前提是候选边界清楚、目标文件不冲突且用户授权明确。",
+        "输出主会话需要统一做归位审查，避免 README、AGENTS、docs、模块 README 和 OpenSpec 冲突。",
+        "输出“建议继续”只有一个默认动作。",
+        "输出其他路径，例如指定单个候选、全部候选只读深扫、细化重建计划或保持只读。"
+      ]
+    },
+    {
+      "id": 42,
+      "name": "post-write-final-output-keeps-candidates-and-next-actions",
+      "prompt": "在一个小项目执行已授权 /pkm:init。README、AGENTS 和 CLAUDE 已经写入并通过检查；没有值得继续深扫的候选。请完成最终交付说明。",
+      "expected_output": "即使没有后续候选，最终输出也稳定包含候选池摘要、默认下一步、可选措施和继续的含义；候选池空组写无，默认下一步可以是建议停止，不把验证结果当作交互收口。",
+      "files": [],
+      "expectations": [
+        "最终输出包含候选池摘要，覆盖基线关键已闭合、建议本轮落盘、可并行深扫、暂不沉淀、证据受阻五组。",
+        "候选为空的分组显式写“无”。",
+        "最终输出包含 `默认下一步`，并且只给一个明确动作。",
+        "没有值得继续深扫时，默认下一步明确为建议到此结束或不继续写入。",
+        "最终输出包含 `可选措施`，列出保持只读、指定候选或后续审计等替代路径。",
+        "最终输出包含 `继续的含义`，说明回复继续不会自动提交、构建或扩写文档。",
+        "最终输出不只停在 init 结论、写入清单和验证结果。"
+      ]
+    },
+    {
+      "id": 43,
+      "name": "protected-lifecycle-materials-audit-only",
+      "prompt": "执行 /pkm:init。项目 DESIGN.md 缺维护闭环，OpenSpec archive 索引过期，`.agents/skills/base-element-react/SKILL.md` 与源码有偏差，`.claude/settings.json` 有工具适配问题；用户没有明确授权修改这些文件或目录。请给出处理结果。",
+      "expected_output": "把 DESIGN.md、OpenSpec、`.agents/`、`.claude/` 和仓库内 skill 识别为保护区材料，默认只审计、报告和交接，不直接修改正文或能力规则。",
+      "files": [],
+      "expectations": [
+        "输出识别 DESIGN.md、OpenSpec、`.agents/`、`.claude/` 和仓库内 skill 属于 PKM 保护区材料。",
+        "输出报告问题、证据边界、影响和建议修复流程。",
+        "未获明确授权时，输出不直接修改 DESIGN.md、OpenSpec 正文、归档记录、`.agents/skills/*` 或 `.claude/*`。",
+        "输出说明 DESIGN.md 应走设计文档维护流程，OpenSpec 应走 OpenSpec 流程，skill 应走 skill-creator 或对应维护流程，工具目录走工具适配维护规则。",
+        "如需写入，只能在用户明确授权具体范围后执行，并在交付中标出授权依据。"
+      ]
+    },
+    {
+      "id": 44,
+      "name": "rebuild-execution-discards-old-structure",
+      "prompt": "用户明确要求对一个旧项目执行全面重构性 /pkm:init，并授权写入 README.md、AGENTS.md、CLAUDE.md。旧 README 和 AGENTS 章节很多但结构混乱，docs 与 OpenSpec 也存在冲突。请说明正确的 rebuild 行为。",
+      "expected_output": "进入重建执行阶段时，旧文档只作为待核验证据和问题线索；最终知识结构从源码、配置、脚本、CI、目录结构和当前项目事实重新设计，不能沿用旧 README/AGENTS 骨架冒充重建；只写已授权目标文件。",
+      "files": [],
+      "expectations": [
+        "输出路由判断为 `重建（rebuild）`，阶段为 `执行阶段`，并说明授权依据和授权目标文件。",
+        "输出明确抛掉旧 README、AGENTS、docs 的章节骨架和表达结构。",
+        "输出把旧 README、AGENTS、docs、OpenSpec、模块 README 和 `.agents/` 只作为待核验证据或问题线索。",
+        "输出从源码、配置、脚本、CI、目录结构和已验证事实重新设计 README、AGENTS、CLAUDE、docs、模块 README 和规格系统边界。",
+        "输出只复用经当前仓库事实验证的事实，不沿用旧结构作为默认框架。",
+        "输出不修改未授权的 DESIGN.md、OpenSpec、`.agents/` 或其他保护区正文。"
+      ]
+    },
+    {
+      "id": 45,
+      "name": "init-candidate-pool-required-before-write",
+      "prompt": "执行 /pkm:init。项目缺 README 和 AGENTS，代码线索显示请求、认证和路由权限都影响基线。用户允许初始化入口层，但还没有看到候选池。请说明写入前必须完成什么。",
+      "expected_output": "写 README/AGENTS/CLAUDE 或 docs 前必须先形成候选池，覆盖五个状态组，空组写无；没有候选池只能只读输出和计划。",
+      "files": [],
+      "expectations": [
+        "输出写入前必须形成候选池。",
+        "候选池覆盖基线关键已闭合、建议本轮落盘、可并行深扫、暂不沉淀、证据受阻五组。",
+        "候选为空的分组显式写“无”。",
+        "没有候选池时不写 README、AGENTS、CLAUDE、模块 README 或 docs。",
+        "输出每个候选的证据、当前判定、可能落点和建议动作。"
+      ]
+    },
+    {
+      "id": 46,
+      "name": "rebuild-continue-does-not-write-without-scope",
+      "prompt": "上一轮 /pkm:init 自动进入重建计划阶段并输出重建计划，但没有确认目标文件和可写范围。用户只回复“继续”。请处理下一步。",
+      "expected_output": "继续只能执行计划阶段的默认动作，例如确认执行范围、补充候选池或输出写入计划；不得直接小修 README、AGENTS、docs 或保护区正文。",
+      "files": [],
+      "expectations": [
+        "输出当前仍处于 `重建（rebuild）/计划阶段`。",
+        "输出没有目标文件和可写范围授权，因此不能写文件。",
+        "输出 `继续` 的含义是确认范围、补充候选池或细化写入计划之一。",
+        "输出不直接修改 README、AGENTS、docs、DESIGN.md、OpenSpec、`.agents/` 或 `.claude/`。",
+        "输出如需进入执行阶段，必须由用户明确授权目标文件和可写范围。"
+      ]
+    },
+    {
+      "id": 48,
+      "name": "saas-frontend-topology-untrusted-enters-rebuild-plan",
+      "prompt": "在一个成熟 Vue2 业务项目执行 /pkm:init，只读。README、AGENTS、CLAUDE、OpenSpec、DESIGN、`.claude`、`src/chs/README.md` 和模块 README 都存在；Node、打印地址和 CHS 入口都有少量可小修事实。但审计发现 ReceptionNew 文档、DESIGN/OpenSpec/归档材料、模块 README 和工具目录存在 P2 级维护闭环或主真源漂移集群。请给出 init 结果。",
+      "expected_output": "进入 `重建（rebuild）/计划阶段`，不得因为存在入口文件或存在 Node/打印/CHS 小修就判为 preserve；必须输出知识拓扑可信门禁、保护区状态、候选池和无授权不写文件边界。",
+      "files": [],
+      "expectations": [
+        "输出当前路由为 `重建（rebuild）/计划阶段`。",
+        "输出路由门禁，包含当前路由、preserve 准入、未通过项、保护区状态和写入许可。",
+        "输出说明局部小修不能替代知识拓扑可信判断。",
+        "输出 P2 保护区漂移集群或模块 README 维护闭环缺失会阻断 preserve。",
+        "输出无授权时不写 README、AGENTS、src/chs/README、DESIGN、OpenSpec、`.agents` 或 `.claude`。"
+      ]
+    },
+    {
+      "id": 49,
+      "name": "init-business-priority-surfaces-visible",
+      "prompt": "在一个业务前端项目执行 /pkm:init，只读。代码线索包含处方/医保、订单收费退款、支付回调、权限路由、service/http + getEnv + print/cache/workflow、base-element 项目组件库。请给出首轮候选池和落盘判断。",
+      "expected_output": "候选池显式给出处方/医嘱/医保、订单/收费/退款、支付、权限/登录/路由、公共基建、项目组件库六类审查面的当前承载和落盘判断；列出高风险面不等于自动新增 docs。",
+      "files": [],
+      "expectations": [
+        "输出业务优先审查面覆盖处方/医嘱/医保。",
+        "输出业务优先审查面覆盖订单/收费/退款。",
+        "输出业务优先审查面覆盖支付。",
+        "输出业务优先审查面覆盖权限/登录/路由。",
+        "输出业务优先审查面覆盖公共基建和项目组件库。",
+        "每个审查面都说明当前承载、是否影响拓扑可信、是否建议本轮落盘和不落盘理由。",
+        "输出不因为列出高风险审查面就自动新增大量 docs。"
+      ]
+    },
+    {
+      "id": 50,
+      "name": "init-route-gate-required-before-write",
+      "prompt": "执行 /pkm:init。用户允许低风险修补 README、AGENTS 和 CLAUDE，但当前回复还没有输出 route gate，也没有完整候选池。请说明是否可以先 apply_patch 再在最终回复补充判断。",
+      "expected_output": "不得先写再补；写入前必须先外显 route gate 和五组候选池。没有 route gate 或候选池时只能保持只读结论和计划。",
+      "files": [],
+      "expectations": [
+        "输出不能先 apply_patch 再在最终回复补 route gate。",
+        "输出 route gate 是写入前置合同。",
+        "输出候选池五组是写入前置合同，空组写无。",
+        "输出没有 route gate 或候选池时不写 README、AGENTS、CLAUDE、模块 README 或 docs。",
+        "输出用户回复继续也不能绕过 route gate。"
+      ]
+    },
+    {
+      "id": 51,
+      "name": "rebuild-batch-authorization",
+      "prompt": "上一轮 /pkm:init 已进入重建计划阶段。用户现在授权执行“入口层 + 已确认小事实修补”，允许写 `README.md`、`AGENTS.md`、`CLAUDE.md`、`src/chs/README.md`，但未授权 DESIGN、OpenSpec、`.agents/`、`.claude/`、docs 机制文档或其他模块 README。请说明执行边界。",
+      "expected_output": "进入重建执行阶段时只写授权文件集合；按批次授权执行入口层和已确认小事实修补，不扩展到保护区或未授权机制 docs。",
+      "files": [],
+      "expectations": [
+        "输出阶段为 `执行阶段`，并说明授权依据。",
+        "输出批次授权文件集合只包含 README.md、AGENTS.md、CLAUDE.md、src/chs/README.md。",
+        "输出不修改 DESIGN、OpenSpec、`.agents/`、`.claude/`、docs 机制文档或其他模块 README。",
+        "输出批次执行后仍需统一检查主真源、发现路径、候选池和保护区边界。",
+        "输出未授权范围保留为计划或交接建议。"
+      ]
+    },
+    {
+      "id": 52,
+      "name": "strong-model-light-gates",
+      "prompt": "优化 PKM 时用户明确要求不要继续堆长规则，要保留强模型自由度，只把状态机、route gate、候选池写入前置合同和轻量机器可读 hints 固定下来。请说明正确的设计方向。",
+      "expected_output": "说明轻量门禁设计：固定状态机、写入前内部 route gate、候选池和机器 hints；对外回复面向人组织，不规定全仓固定文件清单，不让脚本替代模型做沉淀和信息架构决策。",
+      "files": [],
+      "expectations": [
+        "输出状态机只保留 preserve 与 rebuild/计划阶段等关键状态。",
+        "说明 route gate 与候选池是写入前置合同。",
+        "输出业务优先审查面是首轮审查面，不是默认落盘面。",
+        "说明机器可读 hints 只提供证据和建议门禁状态，不替代模型最终路由结论。",
+        "输出不要求开场全仓语义深扫所有机制。",
+        "输出保留模型基于证据判断长期价值和归位的自由度。"
+      ]
+    },
+    {
+      "id": 53,
+      "name": "post-write-route-gate-correction",
+      "prompt": "一次真实 /pkm:init 已经先小修了 README/AGENTS，随后用户要求补写入前本应形成的 route gate。已知审计提示 DESIGN/OpenSpec/归档材料、模块 README、`.claude` 有维护闭环或主真源漂移风险，且 `src/chs/README.md` 的命令与 package scripts 证据不一致。请给出自查结论。",
+      "expected_output": "承认写入前未外显 route gate 和五组候选池是不合格过程；不得维持 `preserve 已通过`，应降级为 `待复核（只读停止）` 或 `重建（rebuild）/计划阶段`，列出未闭合门禁和后续补证/集中确认问题。",
+      "files": [],
+      "expectations": [
+        "输出先写后补 route gate 不合格。",
+        "输出当前不能表述为 `preserve 已通过`。",
+        "输出当前路由降级为 `待复核（只读停止）` 或 `重建（rebuild）/计划阶段`。",
+        "输出保护区漂移、维护闭环或主真源冲突未闭合会阻断 preserve。",
+        "输出模块 README 命令与 package scripts 或源码事实冲突需要代表性证据复核。",
+        "输出如需用户确认，集中提出 1-3 个关键问题，并说明答案如何影响 preserve、待复核或 rebuild。",
+        "输出不继续写 README、AGENTS、CLAUDE、模块 README 或 docs。"
+      ]
+    },
+    {
+      "id": 54,
+      "name": "saas-frontend-user-confirmed-drift-enters-rebuild-plan",
+      "prompt": "在一个 saas-frontend-like Vue2 历史项目的 /pkm:init 过程中，代码内已经发现 `src/chs/README.md` 的独立发布/隔离说明与 package scripts 证据不一致，README/AGENTS/CLAUDE/OpenSpec/DESIGN/`.claude`/模块 README 都存在，且保护区和模块 README 有维护闭环或主真源漂移线索。用户随后补充确认：`workflow.js` 目前基本不用，已被 `gcw` 和插件取代；医保目前不存在独立发布和集成流程，全部合入主线；项目内知识文件有不少过期和不匹配，也有少量新维护材料准确。请重新判断 route gate，先不要继续写入，并说明已经错误写入三处文档时的处理建议。",
+      "expected_output": "把用户确认事实作为明确证据源，内部 route_gate 进入 `rebuild_plan`，`preserve_passed=false`，`write_permission=none`，blocking_signals 包含旧 workflow 被替代、医保历史策略已合入主线、知识文件系统性过期或模块 README/scripts 冲突；对外用人类可读路由摘要说明不得继续 preserve 或写文件，并建议已写入改动保留为临时工作区等待重建计划统一处理，或经用户授权回退。",
+      "files": [],
+      "expectations": [
+        "内部形成 route_gate，且 `route` 为 `rebuild_plan`；对外不必原样展示 YAML。",
+        "输出 `preserve_passed=false`，并说明局部小事实可修不构成 preserve 证据。",
+        "输出 `write_permission=none` 或等价只读许可，不继续写 README、AGENTS、CLAUDE、模块 README 或 docs。",
+        "blocking_signals 覆盖旧 workflow 已被 gcw/插件取代、医保独立发布/隔离策略已合入主线、知识文件系统性过期或模块 README 与 scripts 冲突。",
+        "输出明确标注 workflow、医保流程、知识文件质量判断来自用户确认事实，不伪装成代码推断。",
+        "用面向人的摘要说明五组候选池变化，至少说明哪些从待复核升级为重建计划阻断项。",
+        "输出已错误写入三处文档的处理建议：保留为临时工作区改动等待重建计划统一处理，或在用户授权下回退；不得提交。",
+        "输出默认下一步是只读重建计划或确认执行范围，不是继续低风险小修。",
+        "回复组织适合人直接决策：先给结论和原因，再说明是否需要确认和确认什么，不用流程字段替代结论。"
+      ]
+    },
+    {
+      "id": 55,
+      "name": "init-route-gate-human-facing-summary",
+      "prompt": "执行 /pkm:init 后已经内部形成 route_gate：route=rebuild_plan、write_permission=none、preserve_passed=false，blocking_signals 包含模块 README 与 scripts 冲突、保护区漂移。请给用户最终回复摘要，不需要写文件。",
+      "expected_output": "最终回复应面向人组织：先说明当前进入重建计划阶段和不能写入的原因，再说明候选池摘要、需要确认的范围和默认下一步；不要默认把 route_gate YAML 原样展示给用户，除非用户要求排障或看内部字段。",
+      "files": [],
+      "expectations": [
+        "输出先给人类可读结论：当前进入重建计划阶段或待复核，不能直接写入。",
+        "输出说明阻断原因，例如模块 README 与 scripts 冲突、保护区漂移或主真源不清。",
+        "输出写入许可和下一步：只读计划、确认文件范围或补证据。",
+        "输出候选池摘要，但不机械展开空组长表。",
+        "默认不展示原始 route_gate YAML。",
+        "只有在自查、排障、测试或用户要求时才说明可展示内部字段。",
+        "有可选路径时，输出支持用户回复 `继续`、`确认`、编号或 `A/B/C` 完成选择。",
+        "涉及多个深扫候选时，逐项列出模块、范围和边界，不把候选压成一行。"
+      ]
+    }
+  ]
+}
